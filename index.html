@@ -207,6 +207,112 @@
   }
   .toc-pill:hover { background: var(--accent); color: #FFFFFF; }
 
+  /* Cantonese Audio Reader Panel */
+  .audio-panel {
+    margin: 0 0 26px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #EFF6FF 0%, #F0FDF4 100%);
+    border: 1px solid #BFDBFE;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .audio-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .audio-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .audio-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .audio-play-btn {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    transition: background 0.15s, transform 0.1s;
+  }
+  .audio-play-btn:hover { background: var(--accent-hover); }
+  .audio-play-btn.playing { background: #059669; }
+  .audio-mini-btn {
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .audio-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .audio-mini-btn.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .audio-select {
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    max-width: 240px;
+  }
+  .audio-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .audio-time {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 46px;
+  }
+  .audio-seek {
+    flex: 1;
+    height: 8px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .audio-tts-row {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .audio-tts-row.visible { display: flex; }
+  .audio-badge-note {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
   .article-body { font-size: var(--font-size); line-height: var(--line-height); color: var(--text-main); word-break: break-word; }
   .article-body h1, .article-body .chapter-h1 {
     font-size: calc(var(--font-size) * 1.6); line-height: 1.32; font-weight: 800; color: #0F172A; margin: 0 0 24px;
@@ -338,7 +444,7 @@
   </div>
   <div class="topbar-controls">
     <button class="btn" id="randomBtn" title="随机看一个场景">🎲 随便看</button>
-    <button class="btn" id="ttsBtn" title="语音朗读">🔊 朗读</button>
+    <button class="btn" id="ttsBtn" title="播放/暂停粤语语音">🎧 粤语听书</button>
     <div class="font-group" title="字号调整">
       <button id="fontDecBtn">A−</button>
       <span class="font-size-label" id="fontSizeLabel">22px</span>
@@ -402,6 +508,42 @@
         <div class="toc-bar" id="tocBar"></div>
       </div>
 
+      <section class="audio-panel" id="audioPanel" aria-label="粤语语音播放器">
+        <div class="audio-top">
+          <div class="audio-left">
+            <button type="button" class="audio-play-btn" id="audioPlayBtn">▶ 粤语播放 (晓佳)</button>
+            <button type="button" class="audio-mini-btn" id="audioBack15" title="后退15秒">↺ 15s</button>
+            <button type="button" class="audio-mini-btn" id="audioFwd15" title="前进15秒">15s ↻</button>
+            <select id="audioSpeed" class="audio-select" title="播放语速">
+              <option value="0.8">0.8x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.15">1.15x</option>
+              <option value="1.3">1.3x</option>
+              <option value="1.5">1.5x</option>
+              <option value="1.8">1.8x</option>
+            </select>
+            <button type="button" class="audio-mini-btn" id="autoNextBtn" title="播完自动播放下一篇">🔁 自动连播</button>
+          </div>
+          <div class="audio-right">
+            <select id="audioModeSelect" class="audio-select" title="切换音频引擎">
+              <option value="mp3">🎧 真人粤语 MP3 (晓佳)</option>
+              <option value="browser">🗣️ 浏览器朗读 (备用)</option>
+            </select>
+          </div>
+        </div>
+        <div class="audio-progress-row" id="mp3ProgressRow">
+          <span class="audio-time" id="audioCurTime">00:00</span>
+          <input type="range" class="audio-seek" id="audioSeek" min="0" max="100" value="0" step="0.5">
+          <span class="audio-time" id="audioDurTime">--:--</span>
+        </div>
+        <div class="audio-tts-row" id="browserTtsRow">
+          <span>浏览器语音：</span>
+          <select id="voiceSelect" class="audio-select" style="max-width:320px;"></select>
+          <span class="audio-badge-note" id="ttsStatusNote">优先自动选择广东话 (zh-HK) 语音</span>
+        </div>
+        <audio id="audioEl" preload="none"></audio>
+      </section>
+
       <div class="article-body" id="articleBody"></div>
 
       <footer class="chapter-footer">
@@ -434,6 +576,9 @@ const state = {
   paper: "warm",
   readIds: new Set(),
   bookmarks: new Set(),
+  audioMode: "mp3",
+  audioSpeed: 1,
+  autoNext: true,
   speaking: false,
 };
 
@@ -443,6 +588,9 @@ try {
   if (typeof saved.fontSize === "number") state.fontSize = Math.min(34, Math.max(16, saved.fontSize));
   if (typeof saved.wide === "boolean") state.wide = saved.wide;
   if (["warm", "white", "sage"].includes(saved.paper)) state.paper = saved.paper;
+  if (["mp3", "browser"].includes(saved.audioMode)) state.audioMode = saved.audioMode;
+  if (typeof saved.audioSpeed === "number") state.audioSpeed = saved.audioSpeed;
+  if (typeof saved.autoNext === "boolean") state.autoNext = saved.autoNext;
   if (Array.isArray(saved.readIds)) state.readIds = new Set(saved.readIds);
   if (Array.isArray(saved.bookmarks)) state.bookmarks = new Set(saved.bookmarks);
 } catch (e) {}
@@ -451,6 +599,7 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       currentId: state.currentId, fontSize: state.fontSize, wide: state.wide, paper: state.paper,
+      audioMode: state.audioMode, audioSpeed: state.audioSpeed, autoNext: state.autoNext,
       readIds: Array.from(state.readIds), bookmarks: Array.from(state.bookmarks),
     }));
   } catch (e) {}
@@ -483,6 +632,20 @@ const els = {
   scrollProgress: document.getElementById("scrollProgress"),
   backToTop: document.getElementById("backToTop"),
   toast: document.getElementById("toast"),
+  audioEl: document.getElementById("audioEl"),
+  audioPlayBtn: document.getElementById("audioPlayBtn"),
+  audioBack15: document.getElementById("audioBack15"),
+  audioFwd15: document.getElementById("audioFwd15"),
+  audioSpeed: document.getElementById("audioSpeed"),
+  autoNextBtn: document.getElementById("autoNextBtn"),
+  audioModeSelect: document.getElementById("audioModeSelect"),
+  mp3ProgressRow: document.getElementById("mp3ProgressRow"),
+  browserTtsRow: document.getElementById("browserTtsRow"),
+  audioSeek: document.getElementById("audioSeek"),
+  audioCurTime: document.getElementById("audioCurTime"),
+  audioDurTime: document.getElementById("audioDurTime"),
+  voiceSelect: document.getElementById("voiceSelect"),
+  ttsStatusNote: document.getElementById("ttsStatusNote"),
 };
 
 function showToast(msg) {
@@ -596,19 +759,251 @@ function renderSidebarList() {
   els.chapterList.appendChild(frag);
 }
 
-function stopSpeech() {
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  state.speaking = false;
-  els.ttsBtn.classList.remove("active");
-  els.ttsBtn.textContent = "🔊 朗读";
+// --- Cantonese Audio Engine (Neural MP3 + Browser Cantonese TTS Fallback) ---
+let ttsChunks = [];
+let ttsChunkIdx = 0;
+let browserVoices = [];
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "--:--";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 }
 
-function openChapter(id, doScroll = true) {
+function updateAudioUI(isPlaying) {
+  state.speaking = isPlaying;
+  els.audioPlayBtn.classList.toggle("playing", isPlaying);
+  els.ttsBtn.classList.toggle("active", isPlaying);
+  if (state.audioMode === "mp3") {
+    els.audioPlayBtn.textContent = isPlaying ? "⏸ 暂停粤语" : "▶ 粤语播放 (晓佳)";
+    els.ttsBtn.textContent = isPlaying ? "⏸ 暂停" : "🎧 粤语听书";
+  } else {
+    els.audioPlayBtn.textContent = isPlaying ? "⏹ 停止朗读" : "▶ 浏览器朗读";
+    els.ttsBtn.textContent = isPlaying ? "⏹ 停止" : "🗣️ 朗读";
+  }
+}
+
+function applyAudioModeUI() {
+  els.audioModeSelect.value = state.audioMode;
+  els.audioSpeed.value = String(state.audioSpeed);
+  els.autoNextBtn.classList.toggle("active", state.autoNext);
+  const isMp3 = state.audioMode === "mp3";
+  els.mp3ProgressRow.style.display = isMp3 ? "flex" : "none";
+  els.audioBack15.style.display = isMp3 ? "inline-flex" : "none";
+  els.audioFwd15.style.display = isMp3 ? "inline-flex" : "none";
+  els.browserTtsRow.classList.toggle("visible", !isMp3);
+  els.audioEl.playbackRate = state.audioSpeed;
+  updateAudioUI(state.speaking);
+}
+
+function populateVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return;
+  const score = v => {
+    const l = (v.lang || "").toLowerCase();
+    const n = (v.name || "").toLowerCase();
+    if (l.includes("zh-hk") || l.includes("yue") || n.includes("cantonese") || n.includes("hiugaai") || n.includes("hiumaan") || n.includes("wanlung") || n.includes("sin-ji")) return 0;
+    if (l.startsWith("zh-tw")) return 1;
+    if (l.startsWith("zh")) return 2;
+    return 3;
+  };
+  browserVoices = voices.slice().sort((a, b) => score(a) - score(b));
+  const prevVal = els.voiceSelect.value;
+  els.voiceSelect.innerHTML = browserVoices
+    .map((v, i) => `<option value="${i}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`)
+    .join("");
+  if (prevVal && browserVoices[Number(prevVal)]) {
+    els.voiceSelect.value = prevVal;
+  } else {
+    els.voiceSelect.value = "0";
+  }
+  const hasCantonese = browserVoices.some(v => score(v) === 0);
+  els.ttsStatusNote.textContent = hasCantonese
+    ? "已自动选定广东话语音 (zh-HK)"
+    : "当前浏览器未安装广东话语音，建议使用默认的「真人粤语 MP3」";
+}
+
+if ("speechSynthesis" in window) {
+  populateVoices();
+  window.speechSynthesis.onvoiceschanged = populateVoices;
+}
+
+function stopSpeech() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  ttsChunks = [];
+  ttsChunkIdx = 0;
+  els.audioEl.pause();
+  updateAudioUI(false);
+}
+
+function loadChapterAudio(c, autoplay = false) {
+  stopSpeech();
+  const src = `audio/${encodeURIComponent(c.id)}.mp3`;
+  els.audioEl.src = src;
+  els.audioEl.playbackRate = state.audioSpeed;
+  els.audioSeek.value = 0;
+  els.audioCurTime.textContent = "00:00";
+  els.audioDurTime.textContent = "--:--";
+
+  if ("mediaSession" in navigator) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: `${c.numLabel} ${c.title}`,
+        artist: "高情商说话 · 粤语朗读 (晓佳)",
+        album: c.sectionLabel || "高情商职场沟通手册",
+      });
+      navigator.mediaSession.setActionHandler("play", () => togglePlayAudio());
+      navigator.mediaSession.setActionHandler("pause", () => togglePlayAudio());
+      navigator.mediaSession.setActionHandler("previoustrack", () => { if (!els.prevBtn.disabled) els.prevBtn.click(); });
+      navigator.mediaSession.setActionHandler("nexttrack", () => { if (!els.nextBtn.disabled) els.nextBtn.click(); });
+    } catch (e) {}
+  }
+
+  if (autoplay) {
+    setTimeout(() => startAudioPlayback(), 80);
+  }
+}
+
+function startBrowserTTS(c) {
+  if (!("speechSynthesis" in window)) {
+    showToast("当前浏览器不支持语音朗读");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const fullText = (c.title + "。" + c.searchText).replace(/\s+/g, " ");
+  // Split into sentence chunks <= 120 chars to avoid Chrome 15s cutoff bug
+  const rawParts = fullText.split(/([。！？；\n]+)/);
+  ttsChunks = [];
+  let buf = "";
+  for (let i = 0; i < rawParts.length; i++) {
+    buf += rawParts[i];
+    if (buf.length >= 90 || i === rawParts.length - 1) {
+      if (buf.trim()) ttsChunks.push(buf.trim());
+      buf = "";
+    }
+  }
+  ttsChunkIdx = 0;
+  updateAudioUI(true);
+
+  const speakNext = () => {
+    if (!state.speaking || ttsChunkIdx >= ttsChunks.length) {
+      const finished = state.speaking && ttsChunkIdx >= ttsChunks.length;
+      updateAudioUI(false);
+      if (finished && state.autoNext && !els.nextBtn.disabled) {
+        goNextAndAutoplay();
+      }
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(ttsChunks[ttsChunkIdx++]);
+    const selVoice = browserVoices[Number(els.voiceSelect.value)];
+    if (selVoice) {
+      u.voice = selVoice;
+      u.lang = selVoice.lang;
+    } else {
+      u.lang = "zh-HK";
+    }
+    u.rate = state.audioSpeed;
+    u.onend = speakNext;
+    u.onerror = () => updateAudioUI(false);
+    window.speechSynthesis.speak(u);
+  };
+  speakNext();
+}
+
+function startAudioPlayback() {
+  const c = chapterById.get(state.currentId);
+  if (!c) return;
+  if (state.audioMode === "mp3") {
+    els.audioEl.playbackRate = state.audioSpeed;
+    const p = els.audioEl.play();
+    if (p && p.then) {
+      p.then(() => updateAudioUI(true)).catch(() => {
+        showToast("MP3 暂未加载，已切换为浏览器朗读");
+        state.audioMode = "browser";
+        applyAudioModeUI();
+        startBrowserTTS(c);
+      });
+    } else {
+      updateAudioUI(true);
+    }
+  } else {
+    startBrowserTTS(c);
+  }
+}
+
+function togglePlayAudio() {
+  if (state.audioMode === "mp3") {
+    if (els.audioEl.paused) startAudioPlayback();
+    else { els.audioEl.pause(); updateAudioUI(false); }
+  } else {
+    if (state.speaking) stopSpeech();
+    else startAudioPlayback();
+  }
+}
+
+function goNextAndAutoplay() {
+  const navList = getFilteredChapters();
+  let idx = navList.findIndex(x => x.id === state.currentId);
+  const activeList = idx !== -1 ? navList : CHAPTERS;
+  if (idx === -1) idx = CHAPTERS.findIndex(x => x.id === state.currentId);
+  if (idx < activeList.length - 1) {
+    openChapter(activeList[idx + 1].id, true, true);
+  }
+}
+
+els.audioEl.addEventListener("loadedmetadata", () => {
+  els.audioDurTime.textContent = fmtTime(els.audioEl.duration);
+});
+els.audioEl.addEventListener("timeupdate", () => {
+  if (!isFinite(els.audioEl.duration) || els.audioEl.duration <= 0) return;
+  els.audioSeek.value = (els.audioEl.currentTime / els.audioEl.duration) * 100;
+  els.audioCurTime.textContent = fmtTime(els.audioEl.currentTime);
+  els.audioDurTime.textContent = fmtTime(els.audioEl.duration);
+});
+els.audioEl.addEventListener("ended", () => {
+  updateAudioUI(false);
+  if (state.autoNext) goNextAndAutoplay();
+});
+els.audioEl.addEventListener("play", () => updateAudioUI(true));
+els.audioEl.addEventListener("pause", () => { if (!els.audioEl.ended) updateAudioUI(false); });
+
+els.audioSeek.addEventListener("input", () => {
+  if (isFinite(els.audioEl.duration) && els.audioEl.duration > 0) {
+    els.audioEl.currentTime = (Number(els.audioSeek.value) / 100) * els.audioEl.duration;
+  }
+});
+els.audioPlayBtn.addEventListener("click", togglePlayAudio);
+els.audioBack15.addEventListener("click", () => { els.audioEl.currentTime = Math.max(0, els.audioEl.currentTime - 15); });
+els.audioFwd15.addEventListener("click", () => {
+  if (isFinite(els.audioEl.duration)) els.audioEl.currentTime = Math.min(els.audioEl.duration, els.audioEl.currentTime + 15);
+});
+els.audioSpeed.addEventListener("change", () => {
+  state.audioSpeed = Number(els.audioSpeed.value) || 1;
+  els.audioEl.playbackRate = state.audioSpeed;
+  saveState();
+  showToast(`语速 ${state.audioSpeed}x`);
+});
+els.autoNextBtn.addEventListener("click", () => {
+  state.autoNext = !state.autoNext;
+  els.autoNextBtn.classList.toggle("active", state.autoNext);
+  saveState();
+  showToast(state.autoNext ? "已开启自动连播下一篇 🔁" : "已关闭自动连播");
+});
+els.audioModeSelect.addEventListener("change", () => {
+  stopSpeech();
+  state.audioMode = els.audioModeSelect.value;
+  applyAudioModeUI();
+  saveState();
+});
+
+function openChapter(id, doScroll = true, autoplay = false) {
   const c = chapterById.get(id);
   if (!c) return;
-  stopSpeech();
   state.currentId = id;
   saveState();
+  loadChapterAudio(c, autoplay);
 
   els.metaTags.innerHTML = `
     <span class="meta-pill badge ${c.section}">${escapeHtml(c.sectionLabel)}</span>
@@ -669,16 +1064,7 @@ els.randomBtn.addEventListener("click", () => {
   if (pick) { openChapter(pick.id); showToast(`🎲 随机场景：${pick.numLabel}`); }
 });
 
-els.ttsBtn.addEventListener("click", () => {
-  if (!("speechSynthesis" in window)) { showToast("当前浏览器不支持朗读"); return; }
-  if (state.speaking) { stopSpeech(); return; }
-  const c = chapterById.get(state.currentId);
-  if (!c) return;
-  const u = new SpeechSynthesisUtterance(c.title + "。" + c.searchText);
-  u.lang = "zh-CN"; u.rate = 1.05; u.onend = stopSpeech; u.onerror = stopSpeech;
-  state.speaking = true; els.ttsBtn.classList.add("active"); els.ttsBtn.textContent = "⏹ 停止";
-  window.speechSynthesis.speak(u);
-});
+els.ttsBtn.addEventListener("click", togglePlayAudio);
 
 els.bookmarkBtn.addEventListener("click", () => {
   if (state.bookmarks.has(state.currentId)) { state.bookmarks.delete(state.currentId); showToast("已取消收藏"); }
@@ -741,8 +1127,8 @@ document.addEventListener("keydown", e => {
 });
 
 if (window.innerWidth <= 1024) document.body.classList.add("sidebar-collapsed");
-applyAppearance(); updateCounts(); renderSidebarList();
-if (state.currentId) openChapter(state.currentId, false);
+applyAppearance(); applyAudioModeUI(); updateCounts(); renderSidebarList();
+if (state.currentId) openChapter(state.currentId, false, false);
 </script>
 </body>
 </html>
